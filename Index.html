@@ -1,0 +1,49 @@
+// Obtenha o elemento de vídeo
+const videoElement = document.getElementById('video');
+
+// Obtenha o elemento de botão
+const captureButton = document.getElementById('capture');
+
+// Obtenha o elemento de imagem
+const photoElement = document.getElementById('photo');
+
+// Inicialize a webcam
+async function initWebcam() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+    videoElement.srcObject = stream;
+    videoElement.play();
+  } catch (error) {
+    console.error('Erro ao inicializar a webcam:', error);
+  }
+}
+
+// Capture a foto
+function capturePhoto() {
+  const canvas = document.createElement('canvas');
+  canvas.width = videoElement.videoWidth;
+  canvas.height = videoElement.videoHeight;
+  const context = canvas.getContext('2d');
+  context.drawImage(videoElement, 0, 0, canvas.width, canvas.height);
+
+  // Exiba a foto capturada
+  const photoUrl = canvas.toDataURL('image/jpeg');
+  photoElement.src = photoUrl;
+
+  // Envie a foto para o servidor
+  sendPhotoToServer(photoUrl);
+}
+
+// Envie a foto para o servidor
+function sendPhotoToServer(photoUrl) {
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', 'https://seu-servidor.com/upload', true);
+  xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+  xhr.send(`photo=${encodeURIComponent(photoUrl)}`);
+}
+
+// Inicialize a webcam quando a página carregar
+window.onload = initWebcam;
+
+// Capture a foto quando o botão for clicado
+captureButton.addEventListener('click', capturePhoto);
